@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model StudentUser {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  enrollmentNo String?
+  branch       String?  // Computer, IT, Civil, Mechanical, EC, etc.
+  semester     Int?     @default(1)
+  status       String   @default("ACTIVE") // ACTIVE, BLOCKED
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  paymentRequests PaymentRequest[]
+}
+
+model Material {
+  id              String           @id @default(uuid())
+  title           String
+  semester        Int              // 1 to 8
+  subject         String
+  unit            String           // e.g. "Unit 1", "Unit 2", "All Units"
+  description     String?
+  type            String           @default("FREE") // FREE or PAID
+  price           Float            @default(0)
+  materialUrl     String           // Google drive / PDF link
+  thumbnail       String?
+  status          String           @default("ACTIVE") // ACTIVE, INACTIVE
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  paymentRequests PaymentRequest[]
+}
+
+model News {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  date        DateTime @default(now())
+  status      String   @default("PUBLISHED") // PUBLISHED, DRAFT
+  createdAt   DateTime @default(now())
+}
+
+model Advertisement {
+  id          String   @id @default(uuid())
+  title       String
+  imageUrl    String
+  redirectUrl String?
+  status      String   @default("ACTIVE") // ACTIVE, INACTIVE
+  createdAt   DateTime @default(now())
+}
+
+model PaymentRequest {
+  id               String       @id @default(uuid())
+  materialId       String
+  studentUserId    String?
+  studentName      String
+  studentEmail     String
+  paymentReference String       // UTR / Transaction ID
+  amount           Float
+  status           String       @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt        DateTime     @default(now())
+  verifiedAt       DateTime?
+
+  material         Material     @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  studentUser      StudentUser? @relation(fields: [studentUserId], references: [id], onDelete: SetNull)
+}
+
+model VisitorLog {
+  id        String   @id @default(uuid())
+  path      String   // e.g. "/", "/study-material", "/news"
+  userAgent String?
+  ipHash    String?
+  timestamp DateTime @default(now())
+}
+
+model Settings {
+  id           String   @id @default("default")
+  logoUrl      String   @default("/logo.png")
+  websiteName  String   @default("Pad Le Betaa – GTU")
+  tagline      String   @default("Your Ultimate GTU Study Companion! Free & Paid Notes, Exam Updates & Imp Questions.")
+  youtubeUrl   String   @default("https://youtube.com/@padlebetaa")
+  telegramUrl  String   @default("https://t.me/padlebetaagtu")
+  instagramUrl String   @default("https://instagram.com/padlebetaa")
+  contactInfo  String   @default("Email: support@padlebetaa.com | WhatsApp: +91 9876543210")
+  upiId        String   @default("padlebetaa@upi")
+  paymentQrUrl String   @default("/qr-code.png")
+  updatedAt    DateTime @updatedAt
+}
